@@ -102,24 +102,38 @@
   </div>
 
   <script>
-    function verVideo() {
+    async function verVideo() {
       let url = document.getElementById("link").value.trim();
 
       if (!url) {
-        alert("Por favor, cole um link antes de clicar em Ver.");
+        alert("Cole um link primeiro.");
         return;
       }
 
       try {
-        let id = url.split("/video/")[1].split("?")[0];
+
+        if (url.includes("vt.tiktok.com") || url.includes("vm.tiktok.com") || url.includes("/t/")) {
+          const res = await fetch("https://unshorten.me/json/" + encodeURIComponent(url));
+          const data = await res.json();
+          url = data.resolved_url;
+        }
+
+        const match = url.match(/video\/(\d+)/);
+
+        if (!match) {
+          alert("Não consegui identificar o vídeo nesse link.");
+          return;
+        }
+
+        const id = match[1];
 
         document.getElementById("video").innerHTML =
-          `<iframe src="https://www.tiktok.com/embed/v2/${id}" allow="fullscreen"></iframe>`;
-      } catch (erro) {
-        alert("Formato de link inválido. Verifique se copiou o link inteiro.");
+          `<iframe src="https://www.tiktok.com/embed/v2/${id}" allowfullscreen></iframe>`;
+
+      } catch (e) {
+        alert("Erro ao processar o link.");
       }
     }
   </script>
-
 </body>
 </html>
